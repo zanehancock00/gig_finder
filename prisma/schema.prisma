@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Gig {
+  id           String    @id @default(cuid())
+  title        String
+  description  String?
+  jobType      String    // "acting" | "set_design" | "crew" | "art_dept"
+  projectType  String?   // "film" | "tv" | "commercial" | "web_series"
+  compensation String?   // "paid" | "unpaid" | "stipend" | "unknown"
+  unionStatus  String?   // "sag_aftra" | "iatse" | "non_union" | "unknown"
+  location     String?
+  sourceUrl    String    @unique
+  sourceSite   String    // "texas_film_commission" | "austin_film_meet"
+  postedDate   DateTime?
+  scrapedAt    DateTime  @default(now())
+  isActive     Boolean   @default(true)
+
+  @@index([jobType])
+  @@index([projectType])
+  @@index([postedDate])
+  @@index([isActive])
+}
+
+model ScrapeLog {
+  id          String    @id @default(cuid())
+  sourceSite  String
+  status      String    // "success" | "error"
+  gigsFound   Int       @default(0)
+  newGigs     Int       @default(0)
+  errorMsg    String?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+}
